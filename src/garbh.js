@@ -6,6 +6,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import './demo-contact.js';
+import { wireBuyButtons, fillSupportEmail } from './garbh-config.js';
+
+wireBuyButtons();
+fillSupportEmail();
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -83,7 +87,46 @@ if (bar) {
     bar.setAttribute('aria-hidden', String(!on));
     $('a', bar).tabIndex = on ? 0 : -1;
   });
-  ['.ghero', '[data-buy]', '.gmore', '.gfoot'].forEach((s) => { const el = $(s); if (el) io.observe(el); });
+  ['.ghero', '[data-buy]', '.gclose', '.gmore', '.gfoot'].forEach((s) => { const el = $(s); if (el) io.observe(el); });
+}
+
+/* ---------- Real pages: tap one to read it full size (native dialog: Esc and the backdrop close it) ---------- */
+const pageDlg = $('[data-page-dlg]');
+if (pageDlg) {
+  const img = $('[data-page-img]', pageDlg);
+  $$('[data-page]').forEach((btn) => btn.addEventListener('click', () => {
+    const thumb = $('img', btn);
+    img.src = thumb.currentSrc.replace('-s.webp', '-l.webp'); // the large page sits beside its thumbnail
+    img.alt = thumb.alt;
+    pageDlg.showModal();
+  }));
+  $('[data-page-close]', pageDlg).addEventListener('click', () => pageDlg.close());
+  pageDlg.addEventListener('click', (e) => { if (e.target === pageDlg) pageDlg.close(); });
+}
+
+/* ---------- "Made for you" tabs (WAI-ARIA tabs: click, or arrow keys to move between them) ---------- */
+const tabList = $('[data-tabs]');
+if (tabList) {
+  const tabs = $$('[role="tab"]', tabList);
+  const select = (tab) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(`#${t.getAttribute('aria-controls')}`).hidden = !on;
+    });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
 }
 
 const mm = gsap.matchMedia();
@@ -180,22 +223,13 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   if ($('[data-facts]')) gsap.from('[data-facts] li', { y: 16, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '[data-facts]', start: 'top 85%' } });
   if ($('[data-tracker]')) gsap.from('[data-tracker] i', { scale: 0, opacity: 0, stagger: 0.025, duration: 0.6, ease: 'back.out(2)', scrollTrigger: { trigger: '[data-tracker]', start: 'top 88%' } });
 
-  /* The price reveal: ₹1,296 is struck through, then counts down to ₹499.
-     Without motion (or JS) the page simply shows ₹499. */
+  /* The price arrives with a small pop. No struck-through "was" price: the ebook was never sold
+     at a higher price (16 CFR 233), so the page shows only the real one. */
   const price = $('[data-price]');
   if (price) {
-    const num = $('[data-count]', price), strike = $('.gbuy__strike', price), was = $('.gbuy__was');
-    const FROM = 1296, TO = 499, fmt = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-    const count = { v: FROM };
-    num.textContent = fmt(FROM);
-    if (was) gsap.set(was, { opacity: 0, y: 10 });
     const ptl = gsap.timeline({ scrollTrigger: { trigger: price, start: 'top 92%', once: true } });
-    ptl.fromTo(strike, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.75, ease: 'power2.inOut' }, 0.3)
-      .to(strike, { opacity: 0, duration: 0.35 }, '+=0.25')
-      .to(count, { v: TO, duration: 1.6, ease: 'power3.out', onUpdate: () => { num.textContent = fmt(count.v); } }, '<')
-      .to(was || {}, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' }, '<0.3')
-      .fromTo(price, { scale: 1 }, { scale: 1.08, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: 'left center' }, '-=0.3');
-    reverts.push(() => { ptl.kill(); num.textContent = fmt(TO); gsap.set([strike, was, price].filter(Boolean), { clearProps: 'all' }); });
+    ptl.fromTo(price, { scale: 1 }, { scale: 1.08, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: 'left center' }, 0.3);
+    reverts.push(() => { ptl.kill(); gsap.set(price, { clearProps: 'all' }); });
   }
 
   /* Section headings rise word by word as they arrive. */
@@ -208,6 +242,24 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   /* Panels settle in softly. */
   if ($('.gprices__grid')) gsap.from('.gplan', { y: 30, opacity: 0, stagger: 0.12, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.gprices__grid', start: 'top 80%' } });
   if ($('[data-chaps]')) gsap.from('[data-chaps] > li', { y: 30, opacity: 0, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '[data-chaps]', start: 'top 82%' } });
+  /* From / to: each "right now" is struck through as you read down, and its answer lights up. */
+  const rows = $$('[data-compare]');
+  if (rows.length) {
+    gsap.set($$('[data-compare] s'), { '--strike': 0 });
+    const ctl = gsap.timeline({ scrollTrigger: { trigger: '.gcompare__table', start: 'top 70%', end: 'bottom 45%', scrub: 0.6 } });
+    rows.forEach((row, i) => {
+      ctl.to($('s', row), { '--strike': 1, ease: 'none', duration: 1 }, i)
+        .from($$('span', row)[1], { opacity: 0.25, ease: 'none', duration: 1 }, i);
+    });
+  }
+  /* The real wish: each step arrives in turn, deeper and warmer. */
+  if ($('[data-why]')) gsap.from('[data-why] li', { x: -24, opacity: 0, stagger: 0.22, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '[data-why]', start: 'top 78%' } });
+  if ($('[data-toc]')) gsap.from('[data-toc] li', { y: 18, opacity: 0, stagger: 0.05, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '[data-toc]', start: 'top 85%' } });
+  if ($('[data-for]')) gsap.from('[data-for] > div', { y: 30, opacity: 0, stagger: 0.14, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '[data-for]', start: 'top 82%' } });
+  /* Pages fan in from a neat stack to their resting angles. */
+  if ($('[data-pages]')) gsap.from('[data-pages] li', { y: 60, opacity: 0, stagger: 0.09, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '[data-pages]', start: 'top 85%' } });
+  $$('.gpromise__honest').forEach((el) => gsap.from(el, { y: 20, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+  if ($('.gsafe__card')) gsap.from('.gsafe__card', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.gsafe__card', start: 'top 85%' } });
   if ($('.gbuy__card')) gsap.from('.gbuy__card', { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.gbuy__card', start: 'top 85%' } });
   if ($('.gteacher__media')) gsap.from('.gteacher__media', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.gteacher', start: 'top 75%' } });
 

@@ -6,7 +6,7 @@ const MESSAGE = 'This is a demo site, so contact is switched off.';
 let note = null;
 let timer = 0;
 
-function show() {
+function show(text) {
   if (!note) {
     note = document.createElement('p');
     note.className = 'demo-note';
@@ -14,7 +14,7 @@ function show() {
     note.setAttribute('aria-live', 'polite');
     document.body.append(note);
   }
-  note.textContent = MESSAGE;
+  note.textContent = text || MESSAGE;
   note.classList.add('is-on');
   clearTimeout(timer);
   timer = setTimeout(() => note.classList.remove('is-on'), 3200);
@@ -22,7 +22,8 @@ function show() {
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
-  if (!event.target.closest('[data-demo-contact]')) return;
+  const link = event.target.closest('[data-demo-contact]');
+  if (!link) return;
   event.preventDefault();
-  show();
+  show(link.dataset.demoNote);
 });

@@ -15,13 +15,21 @@
   --accent: #ffb48a;       /* apricot glow: emphasis, prices, buy buttons, rules */
   --on-accent: #2a1636;    /* text on the accent */
   --glow: 255 214 160;     /* the warm lamp, rgb */
+  /* The book's own page colours (sampled from the illustrated PDF, 2026-12-03): the day side of the page. */
+  --paper: #f6ede3;        /* cream page */
+  --blush: #f6d5dc;        /* pink page (pages 33, 44, 76) */
+  --sand: #ead8cd;         /* warm shade of the cream page (page 43) */
+  --plum: #2a1636;         /* ink on paper (14:1 on cream) */
+  --terra: #9a3f24;        /* burnt terracotta: emphasis on paper (4.8:1 or more on every paper tone) */
   --line: rgb(243 237 248 / 0.12);
   --panel: rgb(243 237 248 / 0.05);
   --font: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --wrap: 1180px;
   color-scheme: dark;
+  scrollbar-color: #4a3863 var(--night);
 }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
@@ -35,6 +43,9 @@ body.g {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* The buy-box glow reaches 40% past the book; on phones that spilled past the screen and let the page
+   scroll sideways. clip (not hidden) keeps sticky elements working and changes nothing on screen. */
+body.g > main { overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 em { font-style: italic; color: var(--accent); }
@@ -45,13 +56,8 @@ em { font-style: italic; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
 /* Night sky: one fixed, non-scrolling layer (no repaint while scrolling). */
-body.g::before {
-  content: "";
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(70vw 70vw at 78% 8%, rgb(var(--glow) / 0.10), transparent 60%),
-    radial-gradient(90vw 90vw at 70% 20%, var(--night-3) 0%, var(--night-2) 38%, var(--night) 75%);
-}
+/* (2026-12-03 v3) The fixed night-sky gradient and lamp glow were removed: the page is flat colour now,
+   and the change of light comes from the section surfaces further down. */
 
 /* ---------- Buttons ---------- */
 .gbtn {
@@ -63,18 +69,17 @@ body.g::before {
 /* Hover: the button swells in place with a soft spring overshoot; pressing settles it back down. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .gbtn:hover { transform: scale(1.06); }
-  .gbtn--pop:hover { box-shadow: 0 20px 46px -14px var(--accent), 0 0 0 1px rgb(255 196 163 / 0.5); }
-  .gbtn--line:hover { background-color: rgb(243 237 248 / 0.06); box-shadow: 0 16px 36px -18px rgb(0 0 0 / 0.6); }
+  .gbtn--line:hover { background-color: rgb(243 237 248 / 0.06); }
 }
 .gbtn:active { transform: scale(0.97); transition-duration: 0.15s; }
-.gbtn--pop { background: var(--accent); color: var(--on-accent); box-shadow: 0 12px 34px -16px var(--accent); }
+.gbtn--pop { background: var(--accent); color: var(--on-accent); }
 .gbtn--pop:hover { background: #ffc4a3; }
 .gbtn--line { border: 1px solid rgb(243 237 248 / 0.34); color: var(--ink); }
 .gbtn--line:hover { border-color: var(--ink); }
 
 /* ---------- Nav ---------- */
 .gnav { position: sticky; top: 0; z-index: 20; transition: background-color 0.4s var(--ease), border-color 0.4s; border-bottom: 1px solid transparent; }
-.gnav.is-scrolled { background: rgb(29 21 39 / 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
+.gnav.is-scrolled { background: rgb(29 21 39 / 0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
 .gnav__inner { display: flex; align-items: center; gap: 28px; height: 72px; }
 .brand { letter-spacing: 0.38em; font-size: 15px; text-decoration: none; margin-right: auto; color: var(--ink); }
 .gnav__links { display: flex; gap: 28px; font-size: 15px; }
@@ -96,7 +101,6 @@ body.g::before {
 
 /* The ebook, as a real book: CSS 3D (cover, spine, page edge). It rests facing you and turns towards the cursor, fading with distance (garbh.js). */
 .gbook { position: relative; z-index: 2; }
-.gbook::before { content: ""; position: absolute; inset: -14% -26%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 160 110 / 0.5), rgb(255 160 110 / 0.16) 60%, transparent); pointer-events: none; }
 .gbook::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -34px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 3 10 / 0.6), transparent); z-index: -1; }
 /* No preserve-3d: Chrome can drop tiles of nested 3D layers once part of the scene is scrolled off screen.
    Instead every piece carries the same tilt (--tilt) plus its own depth, and the DOM order paints them back to front. */
@@ -124,7 +128,7 @@ body.g::before {
 .breath { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
 .breath__ring, .breath__glow { position: absolute; width: min(460px, 82%); aspect-ratio: 1; border-radius: 50%; }
 .breath__ring { border: 1px solid rgb(243 237 248 / 0.26); }
-.breath__glow { background: radial-gradient(circle, rgb(var(--glow) / 0.5), rgb(var(--glow) / 0.12) 52%, transparent 72%); }
+.breath__glow { background: radial-gradient(circle, rgb(var(--glow) / 0.22), rgb(var(--glow) / 0.06) 52%, transparent 72%); }
 .breath__count { position: absolute; bottom: -44px; left: 0; right: 0; height: 26px; text-align: center; color: #eadcc0; font-size: 16px; letter-spacing: 0.02em; z-index: 3; }
 .breath__count span { position: absolute; inset: 0; opacity: 0; }
 
@@ -169,7 +173,7 @@ body.g::before {
 .gnight__steps time { font-weight: 300; font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .gnight__steps h3 { font-weight: 500; font-size: 22px; letter-spacing: -0.01em; }
 .gnight__steps p { color: var(--soft); margin-top: 4px; max-width: 42ch; }
-.gnight__score::before { background: rgb(var(--glow)) !important; border-color: rgb(var(--glow)) !important; box-shadow: 0 0 22px rgb(var(--glow) / 0.6); }
+.gnight__score::before { background: rgb(var(--glow)) !important; border-color: rgb(var(--glow)) !important; }
 
 /* ---------- Icons (Solar, linear, via Iconify): sized by font-size, drawn in the accent ---------- */
 .gi { width: 1em; height: 1em; flex: none; color: var(--accent); }
@@ -181,7 +185,6 @@ body.g::before {
 .gcreds li { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; gap: 2px; }
 .gcreds li:not(:last-child)::after { content: ""; position: absolute; top: 38px; left: calc(50% + 50px); width: calc(100% + 18px - 100px); height: 1px; background: var(--accent); opacity: 0.5; transform-origin: left; transform: scaleX(var(--draw, 1)); }
 .gcreds__ico { display: grid; place-items: center; height: 76px; font-size: 64px; margin-bottom: 12px; }
-.gcreds__ico .gi { filter: drop-shadow(0 0 8px rgb(255 170 120 / 0.75)) drop-shadow(0 0 22px rgb(255 150 100 / 0.4)); }
 .gcreds b { font-weight: 500; font-size: 17px; line-height: 1.25; }
 .gcreds li > span:last-child { color: var(--soft); font-size: 14px; line-height: 1.35; }
 .gwho { padding-block: 20px clamp(40px, 6vw, 80px); }
@@ -277,7 +280,7 @@ body.g::before {
 
 /* ---------- Try one minute ---------- */
 .gtry { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 64px; align-items: center; padding-block: 20px clamp(120px, 14vw, 180px); }
-.gtry__panel { border-radius: 22px; padding: clamp(28px, 4vw, 48px); background: linear-gradient(150deg, rgb(var(--glow) / 0.12), var(--panel) 60%); border: 1px solid rgb(var(--glow) / 0.3); min-height: 380px; display: grid; align-items: center; }
+.gtry__panel { border-radius: 22px; padding: clamp(28px, 4vw, 48px); background: var(--night-2); border: 1px solid var(--line); min-height: 380px; display: grid; align-items: center; }
 .gtry__step { display: grid; gap: 18px; justify-items: start; }
 .gtry__step[hidden] { display: none; }
 .gtry__q { font-size: 24px; font-weight: 400; letter-spacing: -0.01em; line-height: 1.3; }
@@ -286,7 +289,7 @@ body.g::before {
 .gtry__scale output { font-weight: 300; font-size: 48px; line-height: 1; min-width: 1.6ch; text-align: right; font-variant-numeric: tabular-nums; }
 .gtry__ends { display: flex; justify-content: space-between; width: 100%; font-size: 14px; color: var(--mute); margin-top: -10px; }
 .gtry__ring { justify-self: center; width: 180px; aspect-ratio: 1; display: grid; place-items: center; }
-.gtry__ring span { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(243 237 248 / 0.35); background: radial-gradient(circle, rgb(var(--glow) / 0.42), rgb(var(--glow) / 0.06) 60%, transparent 72%); transform: scale(0.72); }
+.gtry__ring span { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(243 237 248 / 0.35); background: rgb(var(--glow) / 0.14); transform: scale(0.72); }
 .gtry.is-breathing .gtry__ring span { animation: g-breathe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 .gtry__cue { justify-self: center; font-size: 22px; color: var(--accent); font-weight: 300; }
 .gtry__left { justify-self: center; color: var(--mute); font-size: 15px; font-variant-numeric: tabular-nums; margin-top: -10px; }
@@ -321,17 +324,16 @@ body.g::before {
 .gtracker { margin-top: auto; padding-top: 20px; }
 .gtracker__dots { display: grid; grid-template-columns: repeat(7, 14px); gap: 9px; }
 .gtracker__dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgb(255 180 138 / 0.5); }
-.gtracker__dots i.is-today { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px rgb(255 160 110 / 0.8); }
+.gtracker__dots i.is-today { background: var(--accent); border-color: var(--accent); }
 .gtracker figcaption { margin-top: 10px; font-size: 14px; color: var(--mute); }
 .ginside__value { margin-top: 56px; font-weight: 300; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.3; max-width: 34ch; }
 
 /* ---------- Buy ---------- */
 .gbuy { padding-block: 0 clamp(110px, 13vw, 170px); scroll-margin-top: 90px; }
-.gbuy__card { border-radius: 26px; padding: clamp(30px, 4.5vw, 56px); display: grid; grid-template-columns: 1fr auto 0.85fr; gap: clamp(32px, 4vw, 64px); align-items: center; background: radial-gradient(120% 140% at 85% 20%, rgb(var(--glow) / 0.22), transparent 60%), linear-gradient(160deg, var(--night-3), var(--night-2)); border: 1px solid rgb(var(--glow) / 0.38); box-shadow: 0 40px 90px -50px rgb(var(--glow) / 0.5); }
+.gbuy__card { border-radius: 26px; padding: clamp(30px, 4.5vw, 56px); display: grid; grid-template-columns: 1fr auto 0.85fr; gap: clamp(32px, 4vw, 64px); align-items: center; background: var(--night-2); border: 1px solid var(--line); }
 /* The book sits between what you get and what you pay: the centre of the buy box. */
 .gbuy__book { position: relative; display: grid; place-items: center; }
-.gbuy__book::before { content: ""; position: absolute; inset: -18% -40%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 160 110 / 0.32), transparent); pointer-events: none; }
-.gbuy__cover { position: relative; width: clamp(150px, 15vw, 210px); height: auto; border-radius: 2px 16px 16px 2px; transform: rotate(-3deg); box-shadow: 0 30px 50px -22px rgb(0 0 0 / 0.75), 0 0 50px -12px rgb(255 160 110 / 0.45); }
+.gbuy__cover { position: relative; width: clamp(150px, 15vw, 210px); height: auto; border-radius: 2px 16px 16px 2px; transform: rotate(-3deg); box-shadow: 0 30px 50px -22px rgb(0 0 0 / 0.75); }
 .gbuy__title { font-weight: 300; font-size: clamp(34px, 3.8vw, 50px); line-height: 1.08; letter-spacing: -0.02em; }
 .gbuy__left ul { list-style: none; margin-top: 22px; display: grid; gap: 10px; }
 .gbuy__left li { position: relative; padding-left: 22px; color: var(--soft); }
@@ -340,7 +342,7 @@ body.g::before {
 .gbuy__was { color: var(--mute); text-decoration: line-through; text-decoration-thickness: 1px; }
 .gbuy__price { position: relative; justify-self: start; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 300; font-size: clamp(72px, 8vw, 104px); line-height: 1; letter-spacing: -0.04em; margin-bottom: 14px; }
 /* The strike that cuts through ₹1,296 before it counts down to the real price (garbh.js). */
-.gbuy__strike { position: absolute; left: -3%; right: -3%; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: var(--ink); box-shadow: 0 0 14px rgb(255 214 160 / 0.6); opacity: 0; transform-origin: left; pointer-events: none; }
+.gbuy__strike { position: absolute; left: -3%; right: -3%; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: var(--ink); opacity: 0; transform-origin: left; pointer-events: none; }
 .gbuy__small { color: var(--mute); font-size: 15px; margin-top: 6px; }
 .gbuy__promise { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; color: var(--soft); }
 .gbuy__promise b { color: var(--ink); font-weight: 600; }
@@ -350,7 +352,7 @@ body.g::before {
 .gbuy__promise p { line-height: 1.55; }
 .gseven { display: flex; gap: 10px; align-items: center; align-self: center; }
 .gseven i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--accent); }
-.gseven i:last-child { background: var(--accent); box-shadow: 0 0 12px rgb(255 160 110 / 0.7); }
+.gseven i:last-child { background: var(--accent); }
 
 /* ---------- The other two ways (small, by design) ---------- */
 .gmore { padding-block: 0 110px; border-top: 1px solid var(--line); padding-top: 60px; }
@@ -423,3 +425,174 @@ body.g::before {
   .ghero--short { padding-block: 12px 70px; }
   .ghero__media--arch { order: -1; height: 360px; justify-self: center; max-width: 300px; }
 }
+
+/* ---------- Storyline additions (2026-12-03): same tokens and components, new arrangement ---------- */
+.gnight__head .glead { max-width: 40ch; }
+.gpromise__list .gchap__emoji { margin-bottom: 18px; }
+.gpromise__honest em, .gsafe__title em { display: inline-block; padding-bottom: 0.08em; }
+.gjourney .gpromise__honest { margin-top: 64px; }
+
+/* Real pages: a loose fan of the book's own pages; each lifts towards you on hover and opens full size. */
+.gpages { padding-block: 0 clamp(120px, 14vw, 180px); }
+.gpages__row { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(14px, 1.8vw, 26px); margin-top: 48px; }
+.gpages__row li { display: grid; gap: 14px; align-content: start; }
+.gpages__page { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; transform: rotate(var(--r, 0deg)); transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease); box-shadow: 0 28px 50px -26px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 214 160 / 0.14); }
+.gpages__page img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.gpages__page:hover, .gpages__page:focus-visible { transform: rotate(0deg) translateY(-10px) scale(1.04); box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 180 138 / 0.5); }
+.gpages__page:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.gpages__cta { margin-top: 44px; align-items: center; gap: 18px; }
+.gpages__row p { font-size: 14px; line-height: 1.4; color: var(--soft); }
+.gpages__row p b { display: block; font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.gpages__dlg { margin: auto; padding: 0; border: 0; background: none; max-width: min(92vw, 620px); overflow: visible; }
+.gpages__dlg::backdrop { background: rgb(18 12 26 / 0.86); backdrop-filter: blur(6px); }
+.gpages__dlg img { display: block; max-height: 88dvh; width: auto; max-width: 100%; border-radius: 12px; }
+.gpages__close { position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 26px; line-height: 1; cursor: pointer; }
+@media (max-width: 1100px) and (min-width: 861px) { .gpages__row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px) {
+  .gjourney .gpromise__honest { margin-top: 44px; }
+  /* Phones: the pages become a swipeable shelf. */
+  .gpages__row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 18px; margin-inline: calc(var(--pad, 24px) * -1); padding: 18px var(--pad, 24px) 26px; scrollbar-width: none; }
+  .gpages__row::-webkit-scrollbar { display: none; }
+  .gpages__row li { flex: 0 0 min(62%, 290px); scroll-snap-align: center; }
+  .gpages__close { top: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gpages__page { transition: none; } }
+
+/* ---------- Redesign v2 (2026-12-03): different elements, one palette. Inspired by patterns on Mobbin
+   (Superpower comparison table, Headspace pill tabs, Stripe Press contents, Seed stepped timeline). ---------- */
+
+/* From / to: a comparison table with the "with" column lit like a lamp. */
+.gcompare { padding-block: 0 clamp(110px, 13vw, 170px); }
+.gcompare__table { position: relative; margin-top: 44px; }
+/* The "with" column is a strip of the book's own cream paper: night on the left, morning on the right. */
+.gcompare__table::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: 50%; right: -18px; border-radius: 22px; background: var(--paper); pointer-events: none; }
+.gcompare__head, .gcompare__row { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.gcompare__head span { padding: 8px 0 18px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+.gcompare__head span + span { padding-left: 30px; color: var(--terra); }
+.gcompare__row { border-top: 1px solid var(--line); }
+.gcompare__row span { padding: 22px 30px 22px 0; font-size: 19px; line-height: 1.4; }
+.gcompare__row span:first-child { color: var(--mute); }
+.gcompare__row s { text-decoration: none; background: linear-gradient(var(--soft), var(--soft)) no-repeat 0 58% / calc(var(--strike, 1) * 100%) 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.gcompare__row span + span { position: relative; padding-left: 58px; color: var(--plum); border-top: 1px solid rgb(42 22 54 / 0.12); margin-top: -1px; }
+.gcompare__row span + span::before { content: ""; position: absolute; left: 30px; top: 31px; width: 10px; height: 10px; border-radius: 50%; background: var(--terra); }
+
+/* The real wish: each "why?" steps down and in, the type grows warmer, the last step is the wish itself. */
+.gwhy { padding-block: 0 clamp(120px, 14vw, 180px); }
+.gwhy__steps { list-style: none; margin-top: 40px; display: grid; gap: 0; }
+.gwhy__steps li { --i: 0; position: relative; margin-left: calc(var(--i) * clamp(28px, 7vw, 110px)); padding: 22px 0 22px 34px; border-left: 1px solid rgb(255 180 138 / 0.35); }
+.gwhy__steps li:nth-child(2) { --i: 1; } .gwhy__steps li:nth-child(3) { --i: 2; } .gwhy__steps li:nth-child(4) { --i: 3; }
+.gwhy__steps li::before { content: ""; position: absolute; left: -5px; top: 34px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--night); }
+.gwhy__steps i { display: inline-block; margin-bottom: 10px; padding: 3px 12px; border-radius: 999px; border: 1px solid rgb(255 180 138 / 0.45); font-size: 14px; color: var(--accent); }
+.gwhy__steps b { display: block; font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
+.gwhy__steps li:nth-child(1) b { font-size: clamp(24px, 2.4vw, 30px); color: var(--mute); }
+.gwhy__steps li:nth-child(2) b { font-size: clamp(26px, 2.8vw, 36px); color: var(--soft); }
+.gwhy__steps li:nth-child(3) b { font-size: clamp(28px, 3.2vw, 42px); color: var(--ink); }
+.gwhy__steps .is-dream { border-left-color: var(--accent); }
+.gwhy__steps .is-dream::before { background: var(--accent); }
+.gwhy__steps .is-dream b { font-size: clamp(34px, 4.4vw, 60px); color: var(--ink); max-width: 20ch; }
+.gwhy__steps .is-dream em { color: var(--accent); display: inline; }
+.gwhy__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 44px; }
+
+/* Made for you: pill tabs, a sentence, and the real page that answers it. */
+.gfor { padding-block: 0 clamp(120px, 14vw, 180px); }
+.gfor__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.gfor__tab { min-height: 44px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.gfor__tab:hover { border-color: rgb(255 180 138 / 0.5); color: var(--ink); }
+.gfor__tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+.gfor__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.gfor__panel { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 56px; align-items: center; margin-top: 40px; min-height: 420px; }
+.gfor__panel[hidden] { display: none; }
+.gfor__text h3 { font-weight: 300; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; letter-spacing: -0.02em; }
+.gfor__text p { margin-top: 18px; color: var(--soft); font-size: 20px; max-width: 38ch; }
+.gfor__page { width: min(300px, 100%); justify-self: center; }
+
+/* Contents, set like a book: big thin numerals and rules, no cards. */
+.gtoc { padding-block: 0 clamp(100px, 12vw, 150px); }
+.gtoc__head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; }
+.gtoc__list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; margin-top: 44px; }
+.gtoc__list li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 18px; padding: 18px 0 20px; border-top: 1px solid var(--line); }
+.gtoc__num { font-weight: 200; font-size: clamp(40px, 4vw, 56px); line-height: 1; letter-spacing: -0.04em; color: rgb(203 191 219 / 0.45); font-variant-numeric: tabular-nums; }
+.gtoc__name { font-size: 18px; line-height: 1.35; color: var(--ink); }
+.gtoc__tag { grid-column: 2; justify-self: start; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.gtoc__list .is-start { border-top-color: var(--accent); }
+.gtoc__list .is-start .gtoc__num { color: var(--accent); }
+
+/* Under the buy card: two quiet lines instead of two more panels. */
+.gbuy__assure { display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); }
+.gbuy__assure p:first-child { display: flex; gap: 18px; align-items: center; }
+.gbuy__assure b { color: var(--ink); font-weight: 600; }
+.gbuy__doctor { font-size: 15px; color: var(--mute); border-left: 1px solid var(--line); padding-left: 36px; }
+
+@media (max-width: 860px) {
+  .gcompare__table::before { right: -10px; }
+  .gcompare__head span + span { padding-left: 16px; }
+  .gcompare__row span { padding: 16px 14px 16px 0; font-size: 16px; }
+  .gcompare__row span + span { padding-left: 34px; }
+  .gcompare__row span + span::before { left: 16px; top: 24px; width: 8px; height: 8px; }
+  .gwhy__steps li { padding: 18px 0 18px 24px; }
+  .gfor__tab { padding: 8px 16px; font-size: 15px; }
+  .gfor__panel { grid-template-columns: 1fr; gap: 30px; min-height: 0; }
+  .gfor__page { width: min(240px, 70%); }
+  .gtoc__head { grid-template-columns: 1fr; gap: 0; }
+  .gtoc__list { grid-template-columns: 1fr; }
+  .gtoc__list li { padding: 12px 0 14px; }
+  .gtoc__num { font-size: 34px; }
+  .gbuy__assure { grid-template-columns: 1fr; gap: 16px; }
+  .gbuy__doctor { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 1100px) and (min-width: 861px) { .gtoc__list { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Palette v3 (2026-12-03, warmed the same day): night into morning. Sections switch to the book's own warm page colours
+   (cream, sand, blush; no cool tints, so the warm pages and portrait sit on warm ground)
+   as the story turns from the 2 AM fear to the calm practice; the buy step returns to night ("tonight").
+   A paper section re-points the shared tokens, so every component above works on it unchanged. ---------- */
+.gsurf {
+  --surf: var(--paper);
+  --ink: var(--plum); --soft: #503a48; --mute: #654c5a;   /* warm plum-browns, 5.5:1 or more on every paper */
+  --accent: var(--terra); --on-accent: var(--paper);
+  --line: rgb(42 22 54 / 0.14); --panel: rgb(42 22 54 / 0.04);
+  color: var(--ink); color-scheme: light;
+  /* full-bleed colour behind a centred section, no wrapper and no sideways scroll (outset is paint only) */
+  border-image: conic-gradient(var(--surf) 0 0) fill 0 // 0 100vmax;
+  padding-block: clamp(90px, 11vw, 150px);
+}
+.gsurf--blush { --surf: var(--blush); }
+.gsurf--sand { --surf: var(--sand); }
+.gsurf + .gsurf--same { padding-top: 0; }
+.gsurf + section:not(.gsurf) { padding-top: clamp(90px, 11vw, 150px); }
+.gsurf ::selection { background: var(--plum); color: var(--paper); }
+/* On paper the main button is plum ink, not apricot. */
+.gsurf .gbtn--pop { background: var(--plum); color: var(--paper); }
+.gsurf .gbtn--pop:hover { background: #3b2552; }
+.gsurf .gbtn--line { border-color: rgb(42 22 54 / 0.4); }
+.gsurf .gtry__fine { color: var(--mute); }
+/* the why ladder on blush */
+.gsurf .gwhy__steps li { border-left-color: rgb(42 22 54 / 0.2); }
+.gsurf .gwhy__steps li::before { background: var(--surf); }
+.gsurf .gwhy__steps i { border-color: rgb(154 63 36 / 0.45); }
+.gsurf .gwhy__steps .is-dream { border-left-color: var(--terra); }
+/* tabs on cream: the chosen one is filled with ink */
+.gsurf .gfor__tab:hover { border-color: rgb(42 22 54 / 0.45); }
+.gsurf .gfor__tab[aria-selected="true"] { background: var(--plum); border-color: var(--plum); color: var(--paper); }
+/* contents numerals on paper */
+.gsurf .gtoc__num { color: rgb(42 22 54 / 0.32); }
+/* the book's pages on sand: soft, offset paper shadows instead of a halo */
+.gsurf .gpages__page { box-shadow: 0 22px 38px -22px rgb(42 22 54 / 0.5), 0 0 0 1px rgb(42 22 54 / 0.08); }
+.gsurf .gpages__page:hover, .gsurf .gpages__page:focus-visible { box-shadow: 0 34px 52px -26px rgb(42 22 54 / 0.55), 0 0 0 1px rgb(42 22 54 / 0.14); }
+/* the teacher's arch on cream: a blush arch, the colour of the pink pages */
+.gsurf .gteacher__media { background: var(--blush); }
+
+/* ---------- Text pages: thank-you, privacy, terms (same tokens; added 2026-12-03, does not touch the sales page) ---------- */
+.gdoc { padding-block: clamp(40px, 7vw, 90px) clamp(70px, 9vw, 120px); max-width: 760px; }
+.gdoc h1 { font-weight: 300; font-size: clamp(34px, 4.2vw, 52px); line-height: 1.1; letter-spacing: -0.025em; }
+.gdoc h2 { font-weight: 500; font-size: 22px; margin-top: 44px; }
+.gdoc p, .gdoc li { color: var(--soft); margin-top: 12px; }
+.gdoc ul, .gdoc ol { padding-left: 1.3em; }
+.gdoc b, .gdoc strong { color: var(--ink); font-weight: 600; }
+.gdoc a { color: var(--accent); }
+.gdoc .gsteps { list-style: none; padding: 0; display: grid; gap: 16px; margin-top: 30px; counter-reset: s; }
+.gdoc .gsteps > li { counter-increment: s; margin: 0; padding: 22px 24px 22px 74px; position: relative; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); }
+.gdoc .gsteps > li::before { content: counter(s); position: absolute; left: 22px; top: 20px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.gdoc .gsteps img { margin-top: 14px; border-radius: 14px; border: 1px solid var(--line); }
+.gdoc .gnote { margin-top: 30px; padding: 20px 24px; border-radius: 22px; border: 1px solid var(--line); }
+.gdoc [hidden] { display: none !important; }

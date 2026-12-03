@@ -1,0 +1,300 @@
+/*
+  Garbh Reiki ebook sales page, v4 (2026-12-03): hierarchy first.
+  - One type family, Satoshi (Fontshare), chosen by the user from three options (Instrument Serif, Satoshi, Fraunces Soft):
+    soft, modern and calm. Headings medium weight with tight tracking; emphasis is colour, not italics.
+  - One section anatomy: heading, one line under it, then the content. Left-aligned throughout.
+  - Surfaces are the book's own warm colours: night plum (its dark pages and cover), cream and blush (its light pages).
+  - Flat: no glows, no gradients, no scroll animation. References (Mobbin): Function "How it works" (warm cream,
+    numbered steps with an image), Dabbit "Pay once. Keep it." (headline left, one price and a checklist right).
+*/
+
+:root {
+  --night: #1d1527;
+  --night-2: #2b1f3b;
+  --cream: #f6ede3;          /* cream page */
+  --blush: #f6d5dc;          /* pink page */
+  --plum: #2a1636;           /* ink on paper, 14:1 on cream */
+  --terra: #9a3f24;          /* emphasis on paper, 4.9:1 or more on cream and blush */
+  --apricot: #ffb48a;        /* emphasis and buttons on night, 9:1 */
+  --display: 'Satoshi', system-ui, sans-serif;
+  --sans: 'Satoshi', system-ui, sans-serif;
+  --wrap: 1120px;
+  color-scheme: dark;
+  scrollbar-color: #4a3863 var(--night);
+}
+
+/* Surfaces re-point the same five tokens, so every component works on any of them. */
+.s--night { --bg: var(--night); --ink: #f3edf8; --soft: #d4c9e2; --mute: #a99cbc; --accent: var(--apricot); --on-accent: var(--plum); --line: rgb(243 237 248 / 0.14); --card: var(--night-2); }
+.s--cream { --bg: var(--cream); --ink: var(--plum); --soft: #503a48; --mute: #654c5a; --accent: var(--terra); --on-accent: var(--cream); --line: rgb(42 22 54 / 0.14); --card: #fbf6f0; }
+.s--blush { --bg: var(--blush); --ink: var(--plum); --soft: #503a48; --mute: #654c5a; --accent: var(--terra); --on-accent: var(--cream); --line: rgb(42 22 54 / 0.16); --card: #fbe9ec; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 80px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--night); color: #f3edf8; font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+::selection { background: var(--apricot); color: var(--plum); }
+.s--cream ::selection, .s--blush ::selection { background: var(--plum); color: var(--cream); }
+:focus-visible { outline: 2px solid var(--accent, var(--apricot)); outline-offset: 3px; border-radius: 6px; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 40; background: var(--cream); color: var(--plum); padding: 10px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+.skip:focus { top: 16px; }
+
+.wrap { width: min(var(--wrap), 100% - 48px); margin-inline: auto; }
+.s { background: var(--bg); color: var(--ink); padding-block: clamp(88px, 10vw, 140px); }
+
+/* ---------- Type scale: H1 > H2 > H3 > lead > body > fine ---------- */
+.h1, .h2, .h3 { font-family: var(--display); font-weight: 500; text-wrap: balance; }
+.h1 { font-size: clamp(40px, 5vw, 70px); line-height: 1.03; letter-spacing: -0.045em; }
+.h2 { font-size: clamp(32px, 3.7vw, 50px); line-height: 1.06; letter-spacing: -0.04em; max-width: 20ch; }
+.h3 { font-size: clamp(21px, 1.8vw, 24px); line-height: 1.2; letter-spacing: -0.025em; }
+.h1 em, .h2 em, .h3 em { font-style: normal; color: var(--accent); }
+.lead { margin-top: 18px; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; color: var(--soft); max-width: 44ch; }
+.fine { font-size: 15px; line-height: 1.5; color: var(--mute); }
+.shead { margin-bottom: clamp(44px, 5vw, 64px); }
+
+/* ---------- Buttons: one main action per section ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 13px 26px; border-radius: 999px; font: 600 17px/1.2 var(--sans); text-decoration: none; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.btn--main { background: var(--accent); color: var(--on-accent); }
+.s--night .btn--main:hover { background: #ffc4a3; }
+.s--cream .btn--main, .s--blush .btn--main { background: var(--plum); color: var(--cream); }
+.s--cream .btn--main:hover, .s--blush .btn--main:hover { background: #3b2552; }
+.btn--quiet { color: var(--ink); border: 1px solid var(--line); }
+.btn--quiet:hover { border-color: var(--ink); }
+.btn--big { min-height: 58px; padding: 15px 34px; font-size: 18px; }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+
+/* ---------- Nav ---------- */
+.nav { position: sticky; top: 0; z-index: 30; color: #f3edf8; transition: background-color 0.3s; }
+.nav.is-scrolled { background: var(--night); box-shadow: 0 1px 0 rgb(243 237 248 / 0.1); }
+.nav__inner { display: flex; align-items: center; gap: 28px; height: 72px; }
+.brand { letter-spacing: 0.38em; font-size: 15px; text-decoration: none; margin-right: auto; }
+.nav__links { display: flex; gap: 28px; font-size: 15px; }
+.nav__links a { text-decoration: none; color: #d4c9e2; }
+.nav__links a:hover { color: #fff; }
+.nav .btn { min-height: 42px; padding: 9px 20px; font-size: 15px; background: var(--apricot); color: var(--plum); }
+.nav { --accent: var(--apricot); }
+
+/* ---------- 1. Hero: the one outcome, the one action ---------- */
+.hero { padding-block: clamp(16px, 3vw, 40px) clamp(72px, 8vw, 110px); }
+.hero__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(32px, 5vw, 80px); align-items: center; min-height: min(640px, calc(100svh - 200px)); }
+.hero .lead { max-width: 40ch; }
+.hero .fine { margin-top: 18px; max-width: 46ch; }
+/* A way in for readers who are trying, or after a loss: jumps to their card. */
+.paths { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 18px; font-size: 15px; color: var(--mute); }
+.paths a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--soft); text-decoration: none; }
+.paths a:hover { border-color: var(--accent); color: var(--ink); }
+/* Names who it is for before the headline, so readers who are trying see themselves first. */
+.eyebrow { margin-bottom: 18px; font-size: 15px; font-weight: 500; letter-spacing: 0.02em; color: var(--accent); }
+.hero__book { justify-self: center; }
+
+/* The ebook as a real book: cover, spine and page edge, resting at a slight turn (no motion). */
+.book { --w: clamp(200px, 22vw, 290px); --t: 24px; --r: 20px; --tilt: perspective(1600px) rotateY(-18deg) rotateX(2deg); position: relative; width: var(--w); aspect-ratio: 2 / 3; }
+.book::after { content: ""; position: absolute; left: 6%; right: 2%; bottom: -30px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 3 10 / 0.7), transparent); z-index: -1; }
+.book__back, .book__pages i, .book__cover { position: absolute; inset: 0; border-radius: 2px var(--r) var(--r) 2px; }
+.book__back { background: #1c1622; transform: var(--tilt) translateZ(calc(var(--t) / -2)); }
+.book__pages { position: absolute; inset: 0; }
+.book__pages i { inset: 3px; border-radius: 2px calc(var(--r) - 3px) calc(var(--r) - 3px) 2px; border: solid #dccbb6; border-width: 3px 6px 3px 0; transform: var(--tilt) translateZ(calc(var(--t) / 2 - 1.5px - var(--i) * (var(--t) - 3px) / 13)); }
+.book__pages i:nth-child(even) { border-color: #c3af98; }
+.book__spine { position: absolute; top: 0; height: 100%; width: var(--t); left: calc(50% - var(--t) / 2); transform: var(--tilt) translateX(calc(var(--w) / -2)) rotateY(-90deg); background: #2c2234; }
+.book__cover { width: 100%; height: 100%; transform: var(--tilt) translateZ(calc(var(--t) / 2)); }
+.hero__cap { margin-top: 54px; text-align: center; font-size: 14px; color: var(--mute); }
+
+/* ---------- 2. Right now: four moments, then the turn ---------- */
+.now { border-top: 1px solid var(--line); padding-top: clamp(72px, 8vw, 110px); }
+.now__list { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.now__list li { padding: 26px 28px 8px 0; }
+.now__list li + li { padding-left: 28px; border-left: 1px solid var(--line); }
+.now__when { display: block; font-family: var(--display); font-size: 22px; color: var(--accent); margin-bottom: 10px; }
+.now__list p { color: var(--soft); font-size: 17px; line-height: 1.5; }
+.now__turn { margin-top: clamp(48px, 6vw, 72px); display: grid; gap: 18px; justify-items: start; }
+.now__turn p { font-family: var(--display); font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; max-width: 26ch; }
+.now__turn .lead { margin-top: -6px; font-family: var(--sans); font-size: clamp(18px, 1.5vw, 20px); line-height: 1.5; color: var(--soft); }
+.next { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.next span { display: inline-block; transition: transform 0.2s; }
+.next:hover span { transform: translateY(3px); }
+
+/* ---------- What Reiki is: the plain introduction left, "why Reiki, and not something else?" right ---------- */
+.why { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
+.why__big { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); max-width: 30ch; }
+.why__intro > p:not(.why__big) { margin-top: 20px; color: var(--soft); max-width: 50ch; }
+.why__quote { margin-top: 36px; padding: 24px 0 0 24px; border-left: 2px solid var(--accent); }
+.why__quote blockquote { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2vw, 26px); letter-spacing: -0.02em; color: var(--accent); }
+.why__quote figcaption { margin-top: 8px; font-size: 15px; color: var(--mute); }
+.why__vs { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(26px, 3vw, 36px); }
+.why__vs dl { margin-top: 18px; }
+.why__vs dl > div { padding: 16px 0; border-top: 1px solid var(--line); }
+.why__vs dt { font-weight: 700; color: var(--ink); }
+.why__vs dd { margin-top: 4px; color: var(--soft); }
+
+/* ---------- 3. How: a numbered path that ends at the one outcome ---------- */
+/* Desktop: four columns read left to right (number, the real page, then the words); a line joins the numbers. */
+.path { --gap: clamp(20px, 2.4vw, 32px); list-style: none; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.path::before { content: ""; position: absolute; left: 24px; right: calc((100% - 3 * var(--gap)) / 4 - 24px); top: 24px; height: 1px; background: rgb(42 22 54 / 0.25); }
+.step { position: relative; display: flex; flex-direction: column; }
+.step .page { order: 1; margin-top: 24px; }
+.step__txt { order: 2; margin-top: 24px; }
+.step__n { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--plum); color: var(--cream); font-family: var(--display); font-size: 22px; line-height: 1; position: relative; z-index: 1; }
+.step__txt { max-width: 46ch; }
+.step__txt p { margin-top: 10px; color: var(--soft); }
+.step__ref { display: block; margin-top: 12px; font-size: 14px; color: var(--mute); }
+.page { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; box-shadow: 0 18px 32px -20px rgb(42 22 54 / 0.55), 0 0 0 1px rgb(42 22 54 / 0.1); transition: transform 0.25s, box-shadow 0.25s; }
+.page img { border-radius: 10px; width: 100%; }
+.page:hover { transform: translateY(-4px); box-shadow: 0 26px 40px -22px rgb(42 22 54 / 0.6), 0 0 0 1px rgb(42 22 54 / 0.16); }
+.page:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* the outcome: the path's last stop, set larger than any step */
+.dream { margin-top: clamp(64px, 7vw, 96px); padding-top: clamp(40px, 5vw, 56px); border-top: 1px solid var(--line); position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 0 clamp(24px, 3vw, 44px); align-items: start; }
+.dream__dot { width: 48px; height: 48px; border-radius: 50%; background: var(--terra); display: grid; place-items: center; margin-top: 6px; }
+.dream__dot svg { width: 24px; height: 24px; color: var(--cream); }
+.dream .h2 { max-width: 18ch; }
+.dream .ctas { margin-top: 28px; }
+.dream .sample { margin-top: 16px; max-width: 52ch; }
+.sample a { color: var(--ink); font-weight: 500; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+
+/* ---------- 4. Made for you: three equal cards, then two plain notes ---------- */
+.for__grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.for__card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 30px 28px 32px; }
+.for__card p { margin-top: 12px; color: var(--soft); }
+.for__card .for__q { margin-top: 14px; padding-left: 14px; border-left: 2px solid var(--accent); font-family: var(--display); font-weight: 500; font-size: 18px; line-height: 1.4; color: var(--ink); }
+/* Each card opens its own real page of the book (same dialog as the steps). */
+.for__card { display: flex; flex-direction: column; }
+.for__card > div { display: flex; flex-direction: column; flex: 1; }
+.cardpage { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 18px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--accent); text-align: left; cursor: zoom-in; }
+.cardpage img { flex: none; width: 40px; border-radius: 4px; box-shadow: 0 6px 14px -8px rgb(42 22 54 / 0.6), 0 0 0 1px rgb(42 22 54 / 0.1); }
+.cardpage span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.for__notes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 48px; margin-top: 40px; color: var(--soft); }
+.for__notes b { color: var(--ink); font-weight: 600; }
+
+/* ---------- 5. Who wrote it ---------- */
+.teacher { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(36px, 6vw, 80px); align-items: center; }
+.teacher__media { border-radius: 50%; overflow: hidden; background: var(--blush); aspect-ratio: 1; max-width: 400px; margin: 14px; }
+.teacher__media img { width: 100%; height: 100%; object-fit: cover; }
+/* Her real photo (2026-12-03), graded warm with plum shadows, in a circle with a thin ring of air around it. */
+.teacher__media { position: relative; box-shadow: 0 30px 60px -36px rgb(42 22 54 / 0.55); outline: 1px solid color-mix(in srgb, var(--terra) 35%, transparent); outline-offset: 12px; }
+.teacher__media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); pointer-events: none; }
+.creds { list-style: none; display: grid; grid-template-columns: repeat(3, auto); gap: 22px 32px; margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
+.creds li { display: grid; grid-template-columns: 40px 1fr; gap: 0 14px; align-items: center; align-content: center; }
+.creds svg { width: 34px; height: 34px; color: var(--terra); grid-column: 1; grid-row: 1 / span 2; }
+.creds b, .creds span { grid-column: 2; }
+.creds b { font-weight: 600; font-size: 17px; line-height: 1.3; }
+.creds span { color: var(--mute); font-size: 15px; line-height: 1.3; }
+.teacher__copy > p { margin-top: 28px; color: var(--soft); max-width: 44ch; }
+/* Her story: the first line carries it, the rest is quiet, the last line is to the reader. */
+.story { display: grid; gap: 16px; margin-top: 28px; max-width: 46ch; color: var(--soft); line-height: 1.6; }
+.story__first { font-size: clamp(22px, 2vw, 26px); line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); font-weight: 500; }
+.story__last { color: var(--accent); font-weight: 500; }
+
+/* ---------- 6. Buy: the story on the left, one price box on the right ---------- */
+.buy__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+/* Beside the taller price box, the left column stays in view while it scrolls; only when the two sit side by side. */
+@media (min-width: 761px) { .buy__left { position: sticky; top: 112px; } }
+.buy__left .lead { max-width: 36ch; }
+/* What happens after you pay: three numbered steps, the last one is tonight's first ten minutes. */
+.after { list-style: none; counter-reset: after; display: grid; gap: 18px; margin-top: 36px; max-width: 44ch; }
+.after li { counter-increment: after; display: grid; grid-template-columns: 34px 1fr; gap: 14px; color: var(--soft); line-height: 1.5; }
+.after li::before { content: counter(after); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); font-weight: 700; font-size: 15px; }
+.after b { color: var(--ink); font-weight: 500; }
+.buy__box { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: clamp(28px, 3.5vw, 44px); }
+.buy__price { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-size: clamp(64px, 7vw, 92px); line-height: 1; color: var(--ink); }
+.buy__price span { font-family: var(--sans); font-size: 16px; color: var(--mute); }
+.checks { list-style: none; display: grid; gap: 14px; margin: 26px 0 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+.checks li { position: relative; padding-left: 32px; color: var(--soft); line-height: 1.45; }
+.checks li b { display: block; color: var(--ink); font-weight: 500; }
+.checks li span { display: block; font-size: 15px; color: var(--mute); }
+.checks li::before { content: ""; position: absolute; left: 4px; top: 0.3em; width: 7px; height: 13px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.buy__box .btn { width: 100%; }
+.buy__box .fine { margin-top: 14px; text-align: center; }
+.refund { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; }
+.refund svg { width: 30px; height: 30px; color: var(--accent); }
+.refund b { color: var(--ink); }
+.buy__doctor { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+/* ---------- 7. FAQ ---------- */
+.faq { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.faq__list details { border-bottom: 1px solid var(--line); }
+.faq__list details:first-child { border-top: 1px solid var(--line); }
+.faq__list summary { cursor: pointer; list-style: none; position: relative; padding: 22px 44px 22px 0; font-size: 19px; font-weight: 500; }
+.faq__list summary::-webkit-details-marker { display: none; }
+.faq__list summary::after { content: "+"; position: absolute; right: 6px; top: 16px; font-size: 28px; font-weight: 300; color: var(--accent); transition: transform 0.2s; }
+.faq__list details[open] summary::after { transform: rotate(45deg); }
+.faq__list p { padding: 0 44px 24px 0; color: var(--soft); max-width: 60ch; }
+.faq__list a { color: var(--ink); }
+.faq .ctas { margin-top: 28px; }
+
+/* ---------- Footer ---------- */
+.foot { padding-block: 44px 56px; display: grid; gap: 10px; font-size: 15px; color: var(--mute); }
+.foot .brand { color: var(--ink); }
+.foot a { color: var(--soft); }
+
+/* ---------- Page viewer ---------- */
+.dlg { margin: auto; padding: 0; border: 0; background: none; max-width: min(92vw, 620px); overflow: visible; }
+.dlg::backdrop { background: rgb(18 12 26 / 0.88); }
+.dlg img { max-height: 88dvh; width: auto; max-width: 100%; border-radius: 12px; }
+.dlg__close { position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--cream); color: var(--plum); font-size: 26px; line-height: 1; cursor: pointer; }
+
+/* ---------- Mobile buy bar ---------- */
+.bar { display: none; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1024px) {
+  .now__list { grid-template-columns: 1fr 1fr; }
+  .now__list li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .now__list li:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 18px; }
+  /* Tablet: a vertical path, each page beside its words */
+  .path { grid-template-columns: 1fr; gap: 0; }
+  .path::before { left: 23px; right: auto; top: 24px; bottom: 48px; width: 1px; height: auto; }
+  .step { display: grid; grid-template-columns: 48px 1fr 180px; gap: 0 28px; padding-bottom: 48px; }
+  .step__txt { order: 0; grid-column: 2; grid-row: 1; margin-top: 6px; }
+  .step .page { grid-column: 3; grid-row: 1; margin-top: 0; }
+  .for__grid { grid-template-columns: 1fr; }
+  .why { grid-template-columns: 1fr; gap: 40px; }
+  .for__card { display: grid; grid-template-columns: 0.6fr 1.4fr; gap: 0 28px; align-items: baseline; }
+  .for__card p { margin-top: 0; }
+  .creds { grid-template-columns: 1fr; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .nav__links { display: none; }
+  .hero__grid { grid-template-columns: 1fr; min-height: 0; gap: 8px; }
+  .hero__book { order: -1; margin-bottom: 48px; }
+  .book { --w: 150px; --t: 16px; --r: 14px; }
+  .hero__cap { display: none; }
+  .ctas .btn { flex: 1 1 100%; }
+  .now__list { grid-template-columns: 1fr; }
+  .now__list li, .now__list li + li { padding: 20px 0 4px; border-left: 0; }
+  .now__list li + li { border-top: 1px solid var(--line); margin-top: 16px; }
+  .path { grid-template-columns: 1fr; gap: 0; }
+  .path::before { display: block; left: 19px; right: auto; top: 20px; bottom: 40px; width: 1px; height: auto; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 0 18px; padding-bottom: 44px; }
+  .step__n, .dream__dot { width: 40px; height: 40px; font-size: 19px; }
+  .step__txt { order: 0; grid-column: 2; grid-row: 1; margin-top: 4px; }
+  .step .page { grid-column: 2; grid-row: 2; width: min(190px, 70%); margin-top: 20px; }
+  .dream { grid-template-columns: 40px 1fr; gap: 0 18px; }
+  .for__card { display: block; padding: 24px 22px 26px; }
+  .for__card p { margin-top: 10px; }
+  .for__notes { grid-template-columns: 1fr; }
+  .why { grid-template-columns: 1fr; }
+  .teacher, .buy__grid, .faq { grid-template-columns: 1fr; }
+  .teacher__media { max-width: 280px; }
+  .creds { grid-template-columns: 1fr; }
+
+  .foot { padding-bottom: 120px; }
+  .dlg { padding-top: 56px; }
+  .dlg img { max-height: calc(88dvh - 56px); }
+  .dlg__close { top: 0; right: 0; }
+  .bar { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 25; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 20px; border-radius: 999px; background: var(--night-2); border: 1px solid rgb(243 237 248 / 0.16); color: #f3edf8; transform: translateY(140%); transition: transform 0.35s ease; }
+  .bar.is-on { transform: none; }
+  .bar__price { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+  .bar__price small { display: block; font-family: var(--sans); font-size: 12px; color: #a99cbc; }
+  .bar .btn { min-height: 46px; padding: 10px 20px; background: var(--apricot); color: var(--plum); }
+}
+@media (prefers-reduced-motion: reduce) { .page, .bar, .next span { transition: none; } }
+
+/* Two versions of a few lines: ?for=trying shows [data-v="trying"] in place of [data-v="main"] (switch in garbh-reiki.html's head). */
+:root:not([data-for="trying"]) [data-v="trying"], :root[data-for="trying"] [data-v="main"] { display: none !important; }
+:root[data-for="trying"] #for-trying { order: -1; }
+.book__cover--page { object-fit: cover; }
