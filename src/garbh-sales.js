@@ -20,7 +20,7 @@ if (nav) {
   onScroll();
 }
 
-/* Mobile buy bar: shown except while the hero, the buy section or the footer is on screen. */
+/* Mobile buy bar: shown except while the hero, the buy section, the questions (they have their own button) or the footer is on screen. */
 const bar = $('[data-bar]');
 if (bar) {
   const covering = new Set();
@@ -31,7 +31,7 @@ if (bar) {
     bar.setAttribute('aria-hidden', String(!on));
     $('a', bar).tabIndex = on ? 0 : -1;
   });
-  ['.hero', '[data-buy]', '.foot'].forEach((s) => { const el = $(s); if (el) io.observe(el); });
+  ['.hero', '[data-buy]', '#questions', '.foot'].forEach((s) => { const el = $(s); if (el) io.observe(el); });
 }
 
 /* Tap a page of the book to read it full size (native dialog: Esc and the backdrop close it). */
@@ -47,3 +47,13 @@ if (dlg) {
   $('[data-page-close]', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
+
+/* A link to a closed question (data-open="id") opens it first. */
+$$('[data-open]').forEach((a) => a.addEventListener('click', (e) => {
+  const d = document.getElementById(a.dataset.open);
+  if (!d) return;
+  e.preventDefault();
+  d.open = true;
+  d.scrollIntoView({ block: 'start' }); // html's smooth scroll and 80px scroll-padding apply
+  history.replaceState(null, '', `#${d.id}`);
+}));
