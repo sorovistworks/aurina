@@ -4,7 +4,7 @@ export const SHOP = {
   price: '$27',
   // Dodo Payments link for the product, from Products → Share (no redirect_url: it is added below).
   // Empty means "not open yet": buy buttons scroll to the buy box, which says checkout opens soon.
-  checkoutUrl: 'https://test.checkout.dodopayments.com/buy/pdt_0NtGCmoMRfoWH290U4G7n',
+  checkoutUrl: 'https://checkout.dodopayments.com/buy/pdt_0NtlZ1y9wSlZxoOlgkUPq',
   thankYouPage: 'garbh-thank-you.html',
   supportEmail: 'hello@aurinahealing.com',
 };
