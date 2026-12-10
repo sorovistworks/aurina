@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
     console.warn('\n\x1b[33m[aurina] .env still has placeholder contact details (WhatsApp, email or city). Update them before uploading.\x1b[0m\n');
   }
   return {
-    // Served at the root of book.aurinahealing.com (GitHub Pages custom domain; DNS at Spaceship).
+    // Served at the root of aurinahealing.com (GitHub Pages custom domain; DNS at Spaceship: 4 A records + www CNAME).
     base: '/',
     build: {
       target: 'es2020',
